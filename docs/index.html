@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Texas Municipal & Economic Development Tracker (90th Legislature)</title>
+  <style>
+    :root { --bg:#f8fafc; --card:#fff; --ink:#0f172a; --muted:#475569; --line:#e2e8f0; --accent:#1d4ed8; }
+    body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--ink); margin: 0; padding: 24px; }
+    .wrap { max-width: 1100px; margin: 0 auto; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 12px; margin-bottom: 20px; }
+    h1 { margin: 0; font-size: 1.6rem; }
+    .meta { color: var(--muted); font-size: .9rem; }
+    .btn { background: var(--accent); color: #fff; text-decoration: none; padding: 8px 14px; border-radius: 8px; font-size: .9rem; font-weight: 600; }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+    input, select { padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font-size: .92rem; }
+    input { flex: 1; min-width: 220px; }
+    .grid { display: grid; gap: 12px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+    .top { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 6px; }
+    .pill { font-size: .75rem; font-weight: 600; padding: 3px 8px; border-radius: 999px; background: #e2e8f0; }
+    .pill.threat { background: #fee2e2; color: #991b1b; }
+    .pill.preempt { background: #fef3c7; color: #92400e; }
+    .pill.tool { background: #dcfce7; color: #166534; }
+    .pill.tml { background: #dbeafe; color: #1e40af; }
+    .title { font-weight: 700; margin: 4px 0 6px; }
+    .title a { color: var(--ink); text-decoration: none; }
+    .title a:hover { text-decoration: underline; color: var(--accent); }
+    p { margin: 0; color: var(--muted); font-size: .93rem; line-height: 1.45; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Texas Municipal &amp; Economic Development Tracker</h1>
+        <div class="meta" id="updated">90th Texas Legislature &amp; Comptroller Rulemaking</div>
+      </div>
+      <a class="btn" href="data.csv" download>Download CSV</a>
+    </header>
+    <div class="controls">
+      <input id="q" placeholder="Search bill #, keyword, or summary..." />
+      <select id="cat"><option value="">All Categories</option></select>
+      <select id="imp"><option value="">All Impacts</option></select>
+    </div>
+    <div class="grid" id="list"></div>
+  </div>
+  <script>
+    let items = [];
+    const pillClass = i => i === "Revenue Threat" ? "threat" : i === "Authority Preemption" ? "preempt" : i === "New ED Tool" ? "tool" : "";
+    function render() {
+      const q = document.getElementById("q").value.toLowerCase();
+      const c = document.getElementById("cat").value;
+      const imp = document.getElementById("imp").value;
+      const filtered = items.filter(x =>
+        (!c || x.category === c) && (!imp || x.impact === imp) &&
+        (`${x.id} ${x.title} ${x.summary} ${x.source}`).toLowerCase().includes(q)
+      );
+      document.getElementById("list").innerHTML = filtered.map(x => `
+        <div class="card">
+          <div class="top">
+            <strong>${x.id}</strong>
+            <span class="pill ${pillClass(x.impact)}">${x.impact}</span>
+            <span class="pill">${x.category}</span>
+            <span class="pill ${x.source.includes('TML') ? 'tml' : ''}">${x.source}</span>
+          </div>
+          <div class="title"><a href="${x.url}" target="_blank" rel="noopener">${x.title}</a></div>
+          <p>${x.summary}</p>
+        </div>`).join("") || "<p>No matching bills or rules yet.</p>";
+    }
+    fetch("data.json").then(r => r.json()).then(d => {
+      items = d.items || [];
+      document.getElementById("updated").textContent = `Last updated: ${new Date(d.updated_utc).toLocaleString()} • ${items.length} tracked items`;
+      [...new Set(items.map(x => x.category))].sort().forEach(v => document.getElementById("cat").add(new Option(v, v)));
+      [...new Set(items.map(x => x.impact))].sort().forEach(v => document.getElementById("imp").add(new Option(v, v)));
+      render();
+    });
+    ["q", "cat", "imp"].forEach(id => document.getElementById(id).addEventListener("input", render));
+  </script>
+</body>
+</html>
