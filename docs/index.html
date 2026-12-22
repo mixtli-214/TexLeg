@@ -3,79 +3,125 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Texas Municipal & Economic Development Tracker (90th Legislature)</title>
+  <title>Texas Municipal & Economic Development Radar — 90th Legislature</title>
   <style>
-    :root { --bg:#f8fafc; --card:#fff; --ink:#0f172a; --muted:#475569; --line:#e2e8f0; --accent:#1d4ed8; }
-    body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--ink); margin: 0; padding: 24px; }
-    .wrap { max-width: 1100px; margin: 0 auto; }
-    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 12px; margin-bottom: 20px; }
-    h1 { margin: 0; font-size: 1.6rem; }
-    .meta { color: var(--muted); font-size: .9rem; }
-    .btn { background: var(--accent); color: #fff; text-decoration: none; padding: 8px 14px; border-radius: 8px; font-size: .9rem; font-weight: 600; }
-    .controls { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
-    input, select { padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font-size: .92rem; }
-    input { flex: 1; min-width: 220px; }
-    .grid { display: grid; gap: 12px; }
-    .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
-    .top { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 6px; }
-    .pill { font-size: .75rem; font-weight: 600; padding: 3px 8px; border-radius: 999px; background: #e2e8f0; }
-    .pill.threat { background: #fee2e2; color: #991b1b; }
-    .pill.preempt { background: #fef3c7; color: #92400e; }
-    .pill.tool { background: #dcfce7; color: #166534; }
-    .pill.tml { background: #dbeafe; color: #1e40af; }
-    .title { font-weight: 700; margin: 4px 0 6px; }
-    .title a { color: var(--ink); text-decoration: none; }
-    .title a:hover { text-decoration: underline; color: var(--accent); }
-    p { margin: 0; color: var(--muted); font-size: .93rem; line-height: 1.45; }
+    :root {
+      --navy: #0b1f3a; --navy-2: #16335b; --bg: #f4f6fa; --card: #ffffff;
+      --ink: #0f172a; --muted: #475569; --line: #e2e8f0; --accent: #2563eb;
+      --red-bg: #fef2f2; --red-ink: #991b1b; --red-bd: #fecaca;
+      --amb-bg: #fffbeb; --amb-ink: #92400e; --amb-bd: #fde68a;
+      --grn-bg: #f0fdf4; --grn-ink: #166534; --grn-bd: #bbf7d0;
+      --blu-bg: #eff6ff; --blu-ink: #1e40af; --blu-bd: #bfdbfe;
+    }
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--ink); margin: 0; line-height: 1.5; }
+    .hero { background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 100%); color: #fff; padding: 36px 24px 32px; }
+    .wrap { max-width: 1120px; margin: 0 auto; }
+    .hero-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 16px; }
+    .badge-live { display: inline-flex; align-items: center; gap: 7px; font-size: .78rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; background: rgba(255,255,255,.12); padding: 5px 11px; border-radius: 999px; margin-bottom: 12px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; }
+    h1 { margin: 0 0 8px; font-size: clamp(1.55rem, 3vw, 2.15rem); letter-spacing: -.02em; }
+    .subtitle { margin: 0; color: #cbd5e1; max-width: 680px; font-size: .98rem; }
+    .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn { text-decoration: none; padding: 9px 15px; border-radius: 8px; font-size: .88rem; font-weight: 600; transition: .15s; }
+    .btn-primary { background: #fff; color: var(--navy); }
+    .btn-primary:hover { background: #e2e8f0; }
+    .btn-ghost { background: rgba(255,255,255,.12); color: #fff; border: 1px solid rgba(255,255,255,.22); }
+    .btn-ghost:hover { background: rgba(255,255,255,.2); }
+    .timeline { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 22px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,.15); font-size: .82rem; color: #cbd5e1; }
+    .timeline strong { color: #fff; }
+
+    main { padding: 26px 24px 48px; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 28px; }
+    .kpi { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; cursor: pointer; transition: .15s; }
+    .kpi:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .kpi-label { font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 600; }
+    .kpi-val { font-size: 1.9rem; font-weight: 800; margin-top: 4px; }
+    .kpi.threat .kpi-val { color: var(--red-ink); }
+    .kpi.preempt .kpi-val { color: var(--amb-ink); }
+    .kpi.tool .kpi-val { color: var(--grn-ink); }
+
+    .section-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 10px; margin: 0 0 14px; }
+    h2 { margin: 0; font-size: 1.18rem; letter-spacing: -.01em; }
+    .hint { font-size: .85rem; color: var(--muted); }
+
+    .spotlight { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 14px; margin-bottom: 34px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 8px; }
+    .card.featured { border-left: 4px solid var(--red-ink); }
+    .card.featured.preempt { border-left-color: var(--amb-ink); }
+    .card.featured.rule { border-left-color: var(--accent); }
+    .meta-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .bill-id { font-weight: 800; font-size: .92rem; color: var(--navy); margin-right: 4px; }
+    .pill { font-size: .72rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: #f1f5f9; color: var(--muted); border: 1px solid var(--line); }
+    .pill.threat { background: var(--red-bg); color: var(--red-ink); border-color: var(--red-bd); }
+    .pill.preempt { background: var(--amb-bg); color: var(--amb-ink); border-color: var(--amb-bd); }
+    .pill.tool { background: var(--grn-bg); color: var(--grn-ink); border-color: var(--grn-bd); }
+    .pill.tml { background: var(--blu-bg); color: var(--blu-ink); border-color: var(--blu-bd); }
+    .card-title { font-weight: 700; font-size: 1rem; margin: 0; }
+    .card-title a { color: var(--ink); text-decoration: none; }
+    .card-title a:hover { color: var(--accent); text-decoration: underline; }
+    .card p { margin: 0; color: var(--muted); font-size: .9rem; }
+    .card-foot { margin-top: auto; padding-top: 6px; font-size: .78rem; color: #64748b; display: flex; justify-content: space-between; }
+
+    .bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tab { border: 1px solid var(--line); background: var(--card); color: var(--muted); padding: 7px 13px; border-radius: 999px; font-size: .84rem; font-weight: 600; cursor: pointer; }
+    .tab.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .mini-search { padding: 7px 12px; border: 1px solid var(--line); border-radius: 8px; font-size: .85rem; width: 220px; background: #fff; }
+
+    .feed { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+    .empty { background: var(--card); border: 1px dashed #cbd5e1; border-radius: 12px; padding: 28px; text-align: center; color: var(--muted); }
+    footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--line); font-size: .84rem; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header>
-      <div>
-        <h1>Texas Municipal &amp; Economic Development Tracker</h1>
-        <div class="meta" id="updated">90th Texas Legislature &amp; Comptroller Rulemaking</div>
+  <header class="hero">
+    <div class="wrap">
+      <div class="hero-top">
+        <div>
+          <div class="badge-live"><span class="dot"></span><span id="updated">Automated Legislative &amp; Regulatory Radar</span></div>
+          <h1>Texas Municipal &amp; Economic Development Radar</h1>
+          <p class="subtitle">Tracking 90th Texas Legislature filings, fiscal notes, TML updates, and Comptroller rulemaking affecting city tax bases, incentives, zoning, and infrastructure.</p>
+        </div>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="data.csv" download>Download CSV</a>
+          <a class="btn btn-ghost" href="https://github.com/mixtli-214/TexLeg" target="_blank" rel="noopener">View Pipeline</a>
+        </div>
       </div>
-      <a class="btn" href="data.csv" download>Download CSV</a>
-    </header>
-    <div class="controls">
-      <input id="q" placeholder="Search bill #, keyword, or summary..." />
-      <select id="cat"><option value="">All Categories</option></select>
-      <select id="imp"><option value="">All Impacts</option></select>
+      <div class="timeline">
+        <span><strong>Nov 9, 2026</strong> Pre-Filing Opened</span>
+        <span><strong>Jan 12, 2027</strong> 90th Session Convenes</span>
+        <span><strong>Mar 12, 2027</strong> Filing Deadline</span>
+        <span><strong>May 31, 2027</strong> Sine Die</span>
+      </div>
     </div>
-    <div class="grid" id="list"></div>
-  </div>
-  <script>
-    let items = [];
-    const pillClass = i => i === "Revenue Threat" ? "threat" : i === "Authority Preemption" ? "preempt" : i === "New ED Tool" ? "tool" : "";
-    function render() {
-      const q = document.getElementById("q").value.toLowerCase();
-      const c = document.getElementById("cat").value;
-      const imp = document.getElementById("imp").value;
-      const filtered = items.filter(x =>
-        (!c || x.category === c) && (!imp || x.impact === imp) &&
-        (`${x.id} ${x.title} ${x.summary} ${x.source}`).toLowerCase().includes(q)
-      );
-      document.getElementById("list").innerHTML = filtered.map(x => `
-        <div class="card">
-          <div class="top">
-            <strong>${x.id}</strong>
-            <span class="pill ${pillClass(x.impact)}">${x.impact}</span>
-            <span class="pill">${x.category}</span>
-            <span class="pill ${x.source.includes('TML') ? 'tml' : ''}">${x.source}</span>
-          </div>
-          <div class="title"><a href="${x.url}" target="_blank" rel="noopener">${x.title}</a></div>
-          <p>${x.summary}</p>
-        </div>`).join("") || "<p>No matching bills or rules yet.</p>";
-    }
-    fetch("data.json").then(r => r.json()).then(d => {
-      items = d.items || [];
-      document.getElementById("updated").textContent = `Last updated: ${new Date(d.updated_utc).toLocaleString()} • ${items.length} tracked items`;
-      [...new Set(items.map(x => x.category))].sort().forEach(v => document.getElementById("cat").add(new Option(v, v)));
-      [...new Set(items.map(x => x.impact))].sort().forEach(v => document.getElementById("imp").add(new Option(v, v)));
-      render();
-    });
-    ["q", "cat", "imp"].forEach(id => document.getElementById(id).addEventListener("input", render));
-  </script>
-</body>
-</html>
+  </header>
+
+  <main class="wrap">
+    <section class="kpis">
+      <div class="kpi" onclick="setImpact('')"><div class="kpi-label">Total On Radar</div><div class="kpi-val" id="k-all">0</div></div>
+      <div class="kpi threat" onclick="setImpact('Revenue Threat')"><div class="kpi-label">Revenue Threats</div><div class="kpi-val" id="k-threat">0</div></div>
+      <div class="kpi preempt" onclick="setImpact('Authority Preemption')"><div class="kpi-label">Preemption Alerts</div><div class="kpi-val" id="k-preempt">0</div></div>
+      <div class="kpi tool" onclick="setImpact('New ED Tool')"><div class="kpi-label">New ED Tools</div><div class="kpi-val" id="k-tool">0</div></div>
+    </section>
+
+    <section id="radar-wrap">
+      <div class="section-head">
+        <h2>Priority Radar: Immediate Watchlist</h2>
+        <span class="hint">Highest-impact revenue, preemption, and Comptroller rulemaking items</span>
+      </div>
+      <div class="spotlight" id="spotlight"></div>
+    </section>
+
+    <section>
+      <div class="section-head">
+        <h2>Briefings by Policy Pillar</h2>
+        <span class="hint" id="filter-label">Showing all tracked items</span>
+      </div>
+      <div class="bar">
+        <div class="tabs" id="tabs"></div>
+        <input class="mini-search" id="q" placeholder="Filter briefings..." />
+      </div>
+      <div class="feed" id="feed"></div>
+    </section>
+
