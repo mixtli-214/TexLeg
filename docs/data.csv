@@ -1,1 +1,1 @@
-id,source,category,impact,title,summary,date,url
+session,id,stage,impact,category,affected_cities,title,summary,city_impact,sources,url,first_seen_utc,last_seen_utc
